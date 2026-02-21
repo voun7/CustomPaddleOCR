@@ -3,9 +3,9 @@ from time import perf_counter
 
 import onnxruntime as ort
 
-ort.preload_dlls()
-
 from custom_ocr import CustomPaddleOCR
+
+ort.preload_dlls()
 
 start_time = perf_counter()
 

@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "custom_ocr"
-version = "1.0"
+version = "1.1"
 requires-python = ">=3.10"
 dependencies = [
-    "opencv-python==4.12.0.88",
-    "pillow==12.0.0",
-    "pyclipper==1.3.0.post6",
+    "opencv-python==4.13.0.92",
+    "pillow==12.1.1",
+    "pyclipper==1.4.0",
     "python-bidi==0.6.7",
     "PyYAML==6.0.3",
     "requests==2.32.5",
@@ -19,7 +19,7 @@ description = "A program that uses paddleocr models with onnx for OCR inference.
 
 [project.optional-dependencies]
 full = [
-    "setuptools==80.9.0",
+    "setuptools==82.0.0",
     "paddlepaddle==3.1.1",
-    "paddle2onnx==2.0.2rc3",
+    "paddle2onnx==2.1.0",
 ]
