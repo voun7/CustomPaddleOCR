@@ -24,7 +24,7 @@ def _check_input_dir(input_dir, config_filename):
 
 def _check_paddle2onnx():
     if shutil.which("paddle2onnx") is None:
-        raise ModuleNotFoundError("Paddle2ONNX is not available. Please install the plugin first.")
+        raise ModuleNotFoundError("Paddle2ONNX is not available! Please install the package first.")
 
 
 def _run_paddle2onnx(input_dir, output_dir, opset_version, onnx_model_filename):
@@ -46,6 +46,26 @@ def _run_paddle2onnx(input_dir, output_dir, opset_version, onnx_model_filename):
     logger.info("Paddle2ONNX conversion succeeded...\n")
 
 
+def _check_onnxsim():
+    if shutil.which("onnxsim") is None:
+        raise ModuleNotFoundError("onnxsim is not available! Please install the package first.")
+
+
+def _run_onnxsim(output_dir, onnx_model_filename):
+    logger.info("ONNXSim conversion starting...")
+    cmd = [
+        "onnxsim",
+        str(output_dir / onnx_model_filename),
+        str(output_dir / onnx_model_filename),
+    ]
+    try:
+        logger.debug(f"Running ONNXSim command: {' '.join(cmd)}")
+        subprocess.check_call(cmd)
+    except subprocess.CalledProcessError as e:
+        sys.exit(f"ONNXSim conversion failed with exit code {e.returncode}")
+    logger.info("ONNXSim conversion succeeded...\n")
+
+
 def _copy_config_file(input_dir, output_dir, config_filename):
     src_path = input_dir / config_filename
     dst_path = output_dir / config_filename
@@ -63,7 +83,7 @@ def _copy_additional_files(input_dir, output_dir, additional_filenames):
         logger.info(f"Copied {src_path} to {dst_path}")
 
 
-def paddle_to_onnx(paddle_model_dir, onnx_model_dir, opset_version=7):
+def paddle_to_onnx(paddle_model_dir, onnx_model_dir, opset_version=11):
     onnx_model_filename = f"{MODEL_FILE_PREFIX}.onnx"
     config_filename = f"{MODEL_FILE_PREFIX}.yml"
     additional_filenames = ["scaler.pkl"]
@@ -79,7 +99,9 @@ def paddle_to_onnx(paddle_model_dir, onnx_model_dir, opset_version=7):
     logger.debug(f"Output dir: {onnx_model_dir}")
     _check_input_dir(paddle_model_dir, config_filename)
     _check_paddle2onnx()
+    _check_onnxsim()
     _run_paddle2onnx(paddle_model_dir, onnx_model_dir, opset_version, onnx_model_filename)
+    _run_onnxsim(onnx_model_dir, onnx_model_filename)
     if not (onnx_model_dir.exists() and onnx_model_dir.samefile(paddle_model_dir)):
         _copy_config_file(paddle_model_dir, onnx_model_dir, config_filename)
         _copy_additional_files(paddle_model_dir, onnx_model_dir, additional_filenames)

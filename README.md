@@ -9,6 +9,14 @@ A program that uses PaddleOCR models with ONNX for OCR inference.
 
 ### Install packages
 
+For GPU
+
+```
+pip install onnxruntime-gpu[cuda,cudnn]
+```
+
+For CPU
+
 ```
 pip install onnxruntime
 ```
